@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040a18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Điều khiển máy của Xuân Huy</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>Điều khiển máy</h1>
+    <p id="connStatus" class="conn"><span class="dot dot-warn" aria-hidden="true"></span> Bản dựng thử — dữ liệu mẫu</p>
+  </div>
+  <button id="globalStop" class="btn btn-stop-global" type="button">DỪNG TẤT CẢ</button>
+</header>
+
+<main>
+  <section aria-labelledby="pickTitle">
+    <h2 id="pickTitle">Chọn máy đích</h2>
+    <p class="hint">Vuốt ngang để xoay vòng máy. Chạm máy đang chọn để mở điều khiển.</p>
+    <div class="stage" id="stage">
+      <canvas id="particles" aria-hidden="true"></canvas>
+      <div class="orbit" aria-hidden="true"></div>
+      <div class="core-label" aria-hidden="true">
+        <span id="coreName">Máy bàn Ubuntu</span>
+        <span id="coreState">Bộ não · trực tuyến (mẫu)</span>
+      </div>
+      <div id="satellites" role="listbox" aria-label="Danh sách máy"></div>
+    </div>
+    <div class="carousel-nav">
+      <button id="prevBtn" class="btn btn-nav" type="button">Máy trước</button>
+      <div id="dots" class="dots" aria-hidden="true"></div>
+      <button id="nextBtn" class="btn btn-nav" type="button">Máy tiếp</button>
+    </div>
+  </section>
+
+  <section class="quick-control" aria-labelledby="quickTitle">
+    <p class="quick-eyebrow">Điều khiển bằng giọng nói hoặc nhập lệnh</p>
+    <h2 id="quickTitle">Máy bàn Ubuntu</h2>
+    <button id="talkBtn" class="btn btn-talk" type="button" aria-pressed="false">
+      <span class="mic" aria-hidden="true"></span>
+      <span id="talkLabel">BẤM GIỮ ĐỂ NÓI</span>
+    </button>
+    <p id="transcript" class="transcript" aria-live="polite">Chưa có lệnh nào trong phiên thử này.</p>
+    <form id="cmdForm" class="cmd-form">
+      <label class="sr-only" for="cmdInput">Gõ lệnh</label>
+      <input id="cmdInput" type="text" autocomplete="off" placeholder="Hoặc gõ lệnh: mở nhạc lofi">
+      <button class="btn btn-send" type="submit">Gửi</button>
+    </form>
+    <button id="stopBtn" class="btn btn-stop btn-stop-quick" type="button">DỪNG</button>
+  </section>
+
+  <section class="panel" id="controlPanel" aria-labelledby="controlTitle">
+    <div class="panel-head">
+      <div>
+        <h2 id="controlTitle">Máy bàn Ubuntu</h2>
+        <p id="machineMeta" class="meta">Bộ não · Ubuntu · sẽ nối API thật sau khi training dừng</p>
+      </div>
+      <span id="machineBadge" class="badge badge-online">Trực tuyến (mẫu)</span>
+    </div>
+
+    <figure class="screen-wrap">
+      <div id="screenMock" class="screen-mock" role="img" aria-label="Ảnh màn hình mẫu của máy đích">
+        <div class="screen-bar"><span></span><span></span><span></span></div>
+        <div class="screen-body">
+          <p class="screen-title" id="screenTitle">Màn hình máy bàn Ubuntu</p>
+          <p class="screen-sub" id="screenSub">Ảnh mẫu — ảnh thật sẽ đến từ tác nhân trên máy đích.</p>
+        </div>
+      </div>
+      <figcaption>Ảnh màn hình máy đích (mẫu)</figcaption>
+    </figure>
+
+    <div id="confirmCard" class="confirm-card" hidden>
+      <p><strong>Việc nguy hiểm cần xác nhận (mẫu):</strong> <span id="confirmText">Xóa toàn bộ thư mục Downloads?</span></p>
+      <div class="confirm-actions">
+        <button id="confirmYes" class="btn btn-confirm" type="button">Xác nhận</button>
+        <button id="confirmNo" class="btn btn-cancel" type="button">Hủy</button>
+      </div>
+    </div>
+
+    <div class="row-actions">
+      <button id="dangerDemoBtn" class="btn btn-ghost" type="button">Thử cổng xác nhận việc nguy hiểm</button>
+    </div>
+
+    <h3>Các bước đang làm</h3>
+    <ol id="steps" class="steps" aria-live="polite"></ol>
+  </section>
+
+  <p class="foot">Điện thoại chỉ nói chuyện với máy bàn Ubuntu qua mạng riêng Tailscale. Laptop nhận hành động đã duyệt từ bộ não, không mở cổng công cộng.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
