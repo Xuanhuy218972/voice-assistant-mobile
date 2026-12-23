@@ -17,7 +17,7 @@
 <header class="topbar">
   <div>
     <h1>Điều khiển máy</h1>
-    <p id="connStatus" class="conn"><span class="dot dot-warn" aria-hidden="true"></span> Bản dựng thử — dữ liệu mẫu</p>
+    <p id="connStatus" class="conn"><span class="dot dot-warn" aria-hidden="true"></span> Chưa cấu hình bộ não</p>
   </div>
   <button id="globalStop" class="btn btn-stop-global" type="button">DỪNG TẤT CẢ</button>
 </header>
@@ -31,7 +31,7 @@
       <div class="orbit" aria-hidden="true"></div>
       <div class="core-label" aria-hidden="true">
         <span id="coreName">Máy bàn Ubuntu</span>
-        <span id="coreState">Bộ não · trực tuyến (mẫu)</span>
+        <span id="coreState">Bộ não · chưa kết nối</span>
       </div>
       <div id="satellites" role="listbox" aria-label="Danh sách máy"></div>
     </div>
@@ -49,52 +49,101 @@
       <span class="mic" aria-hidden="true"></span>
       <span id="talkLabel">BẤM GIỮ ĐỂ NÓI</span>
     </button>
-    <p id="transcript" class="transcript" aria-live="polite">Chưa có lệnh nào trong phiên thử này.</p>
+    <p id="transcript" class="transcript" aria-live="polite">Chưa có lệnh nào trong phiên này.</p>
+    <p id="understood" class="understood" aria-live="polite" hidden></p>
+    <div id="alternatives" class="alternatives" hidden>
+      <p>Chưa chắc cách hiểu — chọn cách đúng:</p>
+      <div id="altButtons" class="alt-buttons"></div>
+    </div>
     <form id="cmdForm" class="cmd-form">
       <label class="sr-only" for="cmdInput">Gõ lệnh</label>
       <input id="cmdInput" type="text" autocomplete="off" placeholder="Hoặc gõ lệnh: mở nhạc lofi">
       <button class="btn btn-send" type="submit">Gửi</button>
     </form>
-    <button id="stopBtn" class="btn btn-stop btn-stop-quick" type="button">DỪNG</button>
+    <div class="quick-row">
+      <button id="stopBtn" class="btn btn-stop" type="button">DỪNG MÁY NÀY</button>
+      <button id="undoBtn" class="btn btn-ghost" type="button">Hoàn tác</button>
+    </div>
+  </section>
+
+  <details class="panel conn-panel" id="connPanel">
+    <summary>Kết nối bộ não Ubuntu</summary>
+    <p class="meta">Địa chỉ và token chỉ lưu trên điện thoại này, không nằm trong mã nguồn. Nhập địa chỉ HTTPS của bộ não trong mạng riêng và token xác thực được cấp trên máy bàn.</p>
+    <form id="connForm">
+      <label for="brainUrl">Địa chỉ bộ não</label>
+      <input id="brainUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://ten-may-trong-mang-rieng">
+      <label for="brainToken">Token xác thực</label>
+      <input id="brainToken" type="password" autocomplete="off" placeholder="Nhập token một lần">
+      <div class="conn-actions">
+        <button class="btn btn-send" type="submit">Lưu và kiểm tra kết nối</button>
+        <button class="btn btn-ghost" id="connClear" type="button">Xóa cấu hình</button>
+      </div>
+    </form>
+    <p id="connResult" class="conn-result" aria-live="polite">Chưa cấu hình. Máy bàn đang hiện dữ liệu mẫu.</p>
+  </details>
+
+  <section class="panel" aria-labelledby="mediaTitle">
+    <h2 id="mediaTitle">Video và nhạc</h2>
+    <div class="btn-grid">
+      <button class="btn btn-action" type="button" data-cmd="tạm dừng video">Tạm dừng / phát</button>
+      <button class="btn btn-action" type="button" data-cmd="tua lại 10 giây">Tua lại 10 giây</button>
+      <button class="btn btn-action" type="button" data-cmd="phát chậm 0,75 lần">Chậm 0,75×</button>
+      <button class="btn btn-action" type="button" data-cmd="tăng âm lượng">Âm lượng +</button>
+      <button class="btn btn-action" type="button" data-cmd="giảm âm lượng">Âm lượng −</button>
+      <button class="btn btn-action" type="button" data-cmd="30 phút nữa tắt nhạc">30 phút nữa tắt</button>
+    </div>
+    <h3>Đọc chính tả</h3>
+    <p class="meta">Chữ được gõ vào ô đang chọn trên máy đích. Ứng dụng không bao giờ tự bấm gửi.</p>
+    <div class="btn-grid">
+      <button class="btn btn-action" type="button" data-cmd="bắt đầu đọc chính tả">Bắt đầu chính tả</button>
+      <button class="btn btn-action" type="button" data-cmd="xuống dòng">Xuống dòng</button>
+      <button class="btn btn-action" type="button" data-cmd="xóa câu vừa rồi">Xóa câu vừa rồi</button>
+      <button class="btn btn-action" type="button" data-cmd="đánh dấu chỗ này">Đánh dấu Listening</button>
+    </div>
   </section>
 
   <section class="panel" id="controlPanel" aria-labelledby="controlTitle">
     <div class="panel-head">
       <div>
         <h2 id="controlTitle">Máy bàn Ubuntu</h2>
-        <p id="machineMeta" class="meta">Bộ não · Ubuntu · sẽ nối API thật sau khi training dừng</p>
+        <p id="machineMeta" class="meta">Bộ não · Ubuntu · chưa cấu hình kết nối</p>
       </div>
-      <span id="machineBadge" class="badge badge-online">Trực tuyến (mẫu)</span>
+      <span id="machineBadge" class="badge badge-pending">Chưa kết nối</span>
     </div>
 
     <figure class="screen-wrap">
-      <div id="screenMock" class="screen-mock" role="img" aria-label="Ảnh màn hình mẫu của máy đích">
-        <div class="screen-bar"><span></span><span></span><span></span></div>
-        <div class="screen-body">
-          <p class="screen-title" id="screenTitle">Màn hình máy bàn Ubuntu</p>
-          <p class="screen-sub" id="screenSub">Ảnh mẫu — ảnh thật sẽ đến từ tác nhân trên máy đích.</p>
-        </div>
-      </div>
-      <figcaption>Ảnh màn hình máy đích (mẫu)</figcaption>
+      <button id="screenTap" class="screen-tap" type="button" aria-label="Ảnh màn hình máy đích, chạm để bấm đúng chỗ đó">
+        <span id="screenMock" class="screen-mock">
+          <span class="screen-bar"><span></span><span></span><span></span></span>
+          <span class="screen-body">
+            <span class="screen-title" id="screenTitle">Màn hình máy bàn Ubuntu</span>
+            <span class="screen-sub" id="screenSub">Chưa có ảnh thật. Cấu hình bộ não để nhận ảnh màn hình.</span>
+          </span>
+        </span>
+        <img id="screenImg" alt="Ảnh màn hình thật của máy đích" hidden>
+      </button>
+      <figcaption id="screenCaption">Ảnh màn hình máy đích — chạm vào ảnh để bấm đúng chỗ đó</figcaption>
     </figure>
+    <div class="row-actions">
+      <button id="shotBtn" class="btn btn-ghost" type="button">Chụp màn hình mới</button>
+    </div>
 
     <div id="confirmCard" class="confirm-card" hidden>
-      <p><strong>Việc nguy hiểm cần xác nhận (mẫu):</strong> <span id="confirmText">Xóa toàn bộ thư mục Downloads?</span></p>
+      <p><strong>Việc nguy hiểm cần xác nhận:</strong> <span id="confirmText"></span></p>
       <div class="confirm-actions">
         <button id="confirmYes" class="btn btn-confirm" type="button">Xác nhận</button>
         <button id="confirmNo" class="btn btn-cancel" type="button">Hủy</button>
       </div>
     </div>
 
-    <div class="row-actions">
-      <button id="dangerDemoBtn" class="btn btn-ghost" type="button">Thử cổng xác nhận việc nguy hiểm</button>
-    </div>
+    <h3>Nhắc việc</h3>
+    <ul id="reminders" class="reminders"><li>Chưa nối bộ não nên chưa đọc được nhắc việc.</li></ul>
 
     <h3>Các bước đang làm</h3>
     <ol id="steps" class="steps" aria-live="polite"></ol>
   </section>
 
-  <p class="foot">Điện thoại chỉ nói chuyện với máy bàn Ubuntu qua mạng riêng Tailscale. Laptop nhận hành động đã duyệt từ bộ não, không mở cổng công cộng.</p>
+  <p class="foot">Điện thoại chỉ nói chuyện với máy bàn Ubuntu qua mạng riêng. Laptop nhận hành động đã duyệt từ bộ não, không mở cổng công cộng. Ba laptop hiện vẫn là trạng thái mẫu, chưa cài tác nhân.</p>
 </main>
 <script src="app.js"></script>
 </body>

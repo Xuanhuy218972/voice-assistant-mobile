@@ -15,9 +15,9 @@
 | Trạng thái | Nội dung |
 |---|---|
 | **Đã chạy thật** | Trên máy bàn Ubuntu: nghe tiếng Việt bằng Gipformer, planner Qwen3-8B, điều khiển Chrome và một số ứng dụng desktop, chụp màn hình, xác nhận việc nguy hiểm, nút dừng, nhắc việc, ghi chú, tính toán, nghiên cứu web có trích xuất và tóm tắt. Điện thoại thật đã ra lệnh thành công vài câu, gồm tìm nhạc và mở Chrome. |
-| **Dữ liệu mẫu** | Ứng dụng mobile đa máy: trạng thái bốn máy, ảnh màn hình, bước thực thi và câu nói mẫu. Chưa nối API thật của bộ não vào ứng dụng này. |
+| **Dữ liệu mẫu** | Ba laptop trong ứng dụng mobile đa máy vẫn là trạng thái mẫu, chưa cài tác nhân. Máy bàn trong ứng dụng đã sẵn sàng nối API thật khi nhập địa chỉ và token, nhưng mới kiểm thử bằng máy chủ giả lập local, chưa kiểm chứng với bộ não thật vì training đang chạy. |
 | **Chưa làm** | Tác nhân tay chân trên MacBook, laptop Windows và laptop Ubuntu; token xác thực riêng cho trang điều khiển; đo giọng thật có hệ thống; thông báo đẩy bảo đảm khi điện thoại khóa; từ khóa đánh thức luôn nghe; mô hình nhìn màn hình thường trú. |
-| **Việc tiếp theo** | Chốt ba việc thật muốn nằm ra lệnh — đề xuất xem/nghe video, đọc chính tả và theo dõi dự án — ghi âm 30–50 câu cho ba việc đó, một nửa để sửa và một nửa giữ riêng chỉ để chấm. Thêm token xác thực trước khi cho chạy test hoặc code thật. Sau đó nối ứng dụng mobile với API thật và làm tác nhân Windows sớm vì Restaurant OS và C2C nằm trên Windows. |
+| **Việc tiếp theo** | Chốt ba việc thật muốn nằm ra lệnh — đề xuất xem/nghe video, đọc chính tả và theo dõi dự án — ghi âm 30–50 câu cho ba việc đó, một nửa để sửa và một nửa giữ riêng chỉ để chấm. Thêm token xác thực trước khi cho chạy test hoặc code thật. Sau đó nhập địa chỉ và token thật để kiểm chứng ứng dụng mobile với bộ não thật, rồi làm tác nhân Windows sớm vì Restaurant OS và C2C nằm trên Windows. |
 
 **Cách đọc các điểm 100% trong tài liệu:** đó là điểm hồi quy sau khi đã sửa lỗi dựa trên chính bộ câu rồi chạy lại đúng bộ đó. Chúng chứng minh lỗi cũ không quay lại trong cùng điều kiện, **không phải độ chính xác thật với câu mới hoặc giọng thật**. Số lần chạy đầu trước sửa gần thực tế hơn và được đưa lên trước ở các mục liên quan.
 
@@ -642,8 +642,9 @@ Kiểm thử giao diện ở 390 × 844 px đã ghi nhận:
 Phải phân biệt rõ:
 
 - **Đã thật trên máy bàn Ubuntu**: ASR, planner, điều khiển Chrome và một số ứng dụng, xác nhận, dừng, ảnh màn hình, nhắc việc và nhật ký.
-- **Mẫu trong ứng dụng mobile đa máy**: trạng thái bốn máy, ảnh màn hình mẫu, bước thực thi mẫu và câu nói mẫu.
-- **Chưa làm**: nối ứng dụng mobile đa máy với API thật của bộ não; cài tác nhân tay chân lên MacBook, laptop Windows và laptop Ubuntu.
+- **Mẫu trong ứng dụng mobile đa máy**: trạng thái ba laptop, vì chưa cài tác nhân tay chân.
+- **Sẵn sàng nối API thật**: ứng dụng có cấu hình địa chỉ bộ não và token lưu local trên điện thoại, kiểm tra kết nối, lệnh chữ, ghi âm WAV 16 kHz mono, chữ nghe được và cách hiểu đã sửa, bước, ảnh màn hình, xác nhận/hủy, dừng, nhắc việc, nút media/chính tả/hoàn tác, nút chọn cách hiểu và chạm ảnh màn hình. Đã kiểm thử 17/17 với máy chủ giả lập local ở khổ 390×844.
+- **Chưa làm**: kiểm chứng ứng dụng với bộ não thật và giọng thật sau khi training dừng; cài tác nhân tay chân lên MacBook, laptop Windows và laptop Ubuntu.
 
 Không được tuyên bố đã điều khiển được laptop trước khi tác nhân được cài, ghép khóa và kiểm chứng vòng mở ứng dụng, chụp màn hình, bấm theo tên trên từng máy.
 
@@ -937,7 +938,7 @@ Ba việc thật đầu tiên được đề xuất để chốt và đo giọng
 - Trang điều khiển chưa có token xác thực riêng; mạng riêng là lớp bảo vệ duy nhất được ghi nhận.
 - Trang công khai rất chậm có thể bị báo lỗi sau giới hạn 12 giây.
 - Dịch câu lạ vẫn qua planner và chưa đo sâu độ đúng nội dung dài.
-- Chưa nối ứng dụng mobile đa máy với API thật.
+- Ứng dụng mobile đã sẵn sàng nối API thật và qua kiểm thử giả lập, nhưng chưa kiểm chứng với bộ não thật.
 - Chưa cài tác nhân tay chân lên ba laptop.
 - Ba việc thật đầu tiên mới là đề xuất xem/nghe video, đọc chính tả và theo dõi dự án; chưa chốt bằng ghi âm và đo giọng thật.
 
@@ -973,8 +974,8 @@ Ba việc thật đầu tiên được đề xuất để chốt và đo giọng
 5. **Báo cáo cá nhân hóa**  
    Đo điểm hiểu cách nói của Xuân Huy trước và sau hồ sơ trên bộ giữ riêng, kiểm tra xem, xóa, tắt học và không lưu câu nói thô.
 
-6. **Nối ứng dụng mobile đa máy với API thật của máy bàn**  
-   Thay dữ liệu mẫu của máy bàn bằng trạng thái, lệnh giọng và chữ, ảnh màn hình, bước, xác nhận và dừng thật.
+6. **Kiểm chứng ứng dụng mobile với bộ não thật của máy bàn**  
+   Nhập địa chỉ và token thật trên điện thoại, đo giọng thật đầu-cuối: trạng thái, lệnh giọng và chữ, ảnh màn hình, bước, xác nhận và dừng.
 
 7. **Tác nhân Windows trước các laptop còn lại**  
    Restaurant OS và C2C nằm trên Windows. Ghép khóa riêng, tách hồ sơ trình duyệt và cổng điều khiển, đo mở ứng dụng, chụp màn hình, bấm theo tên, dừng và phục hồi mất mạng. Tệp lệnh từng repo là danh sách cho phép; commit, push, pull request, migrate và deploy qua xác nhận.
