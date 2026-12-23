@@ -8,6 +8,19 @@
 > - **Ước lượng / công bố bên ngoài**: số từ nghiên cứu, nhà cung cấp mô hình hoặc suy luận trước khi đo; không coi là kết quả trên máy này.
 > - **Chưa kết luận**: chưa có phép đo đủ điều kiện, đặc biệt là giọng thật ngoài các câu đã thử.
 
+## Tóm tắt nửa trang — đọc phần này trước
+
+**Muse là gì trong dự án này:** Muse là trợ lý AI của Xuân Huy, đóng vai điều phối, nghiên cứu, kiểm chứng và viết tài liệu. Muse không phải mô hình chạy thường trú trên máy bàn; trợ lý local trên Ubuntu mới là hệ thống nghe lệnh, lập kế hoạch và thực thi hằng ngày.
+
+| Trạng thái | Nội dung |
+|---|---|
+| **Đã chạy thật** | Trên máy bàn Ubuntu: nghe tiếng Việt bằng Gipformer, planner Qwen3-8B, điều khiển Chrome và một số ứng dụng desktop, chụp màn hình, xác nhận việc nguy hiểm, nút dừng, nhắc việc, ghi chú, tính toán, nghiên cứu web có trích xuất và tóm tắt. Điện thoại thật đã ra lệnh thành công vài câu, gồm tìm nhạc và mở Chrome. |
+| **Dữ liệu mẫu** | Ứng dụng mobile đa máy: trạng thái bốn máy, ảnh màn hình, bước thực thi và câu nói mẫu. Chưa nối API thật của bộ não vào ứng dụng này. |
+| **Chưa làm** | Tác nhân tay chân trên MacBook, laptop Windows và laptop Ubuntu; token xác thực riêng cho trang điều khiển; đo giọng thật có hệ thống; thông báo đẩy bảo đảm khi điện thoại khóa; từ khóa đánh thức luôn nghe; mô hình nhìn màn hình thường trú. |
+| **Việc tiếp theo** | Chốt ba việc thật muốn nằm ra lệnh — đề xuất xem/nghe video, đọc chính tả và theo dõi dự án — ghi âm 30–50 câu cho ba việc đó, một nửa để sửa và một nửa giữ riêng chỉ để chấm. Thêm token xác thực trước khi cho chạy test hoặc code thật. Sau đó nối ứng dụng mobile với API thật và làm tác nhân Windows sớm vì Restaurant OS và C2C nằm trên Windows. |
+
+**Cách đọc các điểm 100% trong tài liệu:** đó là điểm hồi quy sau khi đã sửa lỗi dựa trên chính bộ câu rồi chạy lại đúng bộ đó. Chúng chứng minh lỗi cũ không quay lại trong cùng điều kiện, **không phải độ chính xác thật với câu mới hoặc giọng thật**. Số lần chạy đầu trước sửa gần thực tế hơn và được đưa lên trước ở các mục liên quan.
+
 ## Mục lục
 
 1. [Mục tiêu và nguyên tắc](#1-mục-tiêu-và-nguyên-tắc)
@@ -116,18 +129,9 @@ Kết quả đã kiểm chứng:
 
 Sau khi tải mô hình và dựng dịch vụ ở mốc 1–2, đĩa trống còn 63 GB và RAM khả dụng khoảng 11 GiB khi dịch vụ, planner và Chrome đang chạy. Đây là số đo tại thời điểm báo cáo, không phải cam kết cố định.
 
-### 2.3. Chống tự ngủ và tự khóa
+### 2.3. Chế độ luôn sẵn sàng và đánh đổi an ninh
 
-Máy đã được cấu hình:
-
-- không tự ngủ khi cắm sạc;
-- không tự ngủ khi dùng pin;
-- không tự mờ màn hình vì nhàn rỗi;
-- không tự khóa màn hình;
-- không tự bật trình bảo vệ màn hình;
-- các chế độ sleep, suspend, hibernate và hybrid-sleep của hệ thống đang bị khóa.
-
-Máy chỉ tắt khi người dùng tự tắt hoặc mất điện. Điều này cần thiết cho training dài và cho trợ lý luôn sẵn sàng nhận lệnh, nhưng đổi lại người dùng phải tự quản lý điện năng và an ninh vật lý.
+Máy bàn được cấu hình để phục vụ training dài và nhận lệnh khi người dùng nằm ở xa máy. Chi tiết cấu hình nguồn và khóa màn hình không ghi trong tài liệu công khai này. Đánh đổi phải quản lý là điện năng, an ninh vật lý và nguy cơ thiết bị khác trong cùng mạng riêng truy cập trang điều khiển; vì vậy token xác thực riêng cho trang điều khiển là việc cần làm trước khi mở thêm khả năng chạy test hoặc code thật, không chỉ dựa vào mạng riêng.
 
 ### 2.4. Trạng thái lúc viết tài liệu
 
@@ -146,6 +150,8 @@ Trình duyệt tại thời điểm đó chưa được mở lại sau lần kh�
 ---
 
 ## 3. Nghiên cứu chọn mô hình
+
+> Phần bảng so mô hình trong mục này đóng vai phụ lục tra cứu; kết luận vận hành nằm ở tóm tắt đầu tài liệu và mục 5.
 
 Nghiên cứu ban đầu đọc nhiều nguồn về ASR tiếng Việt, planner, mô hình nhìn màn hình, TTS, kiến trúc điều khiển máy và giấy phép. Sau đó lựa chọn được điều chỉnh theo nguyên tắc ổn định và đo tại chỗ.
 
@@ -300,14 +306,15 @@ Các lớp an toàn đã triển khai và kiểm thử:
 - không gõ vào ô mật khẩu;
 - không tự bấm nút xóa, gửi tiền, thanh toán, chấp nhận tất cả hoặc đăng nhập;
 - chặn mở địa chỉ loopback, IP riêng, địa chỉ mạng riêng và chuyển hướng tới mạng riêng, trừ trang kiểm thử local của chính trợ lý;
-- kiểm tra DNS trước khi mở trang để giảm nguy cơ tên miền công khai trỏ về địa chỉ riêng;
+- kiểm tra địa chỉ đích trước khi mở trang để giảm nguy cơ mở nhầm địa chỉ không công khai;
 - nội dung trang được gắn nhãn cảnh báo khi giống đoạn chèn lệnh;
-- planner không nhận nội dung web thô, chỉ nhận trạng thái rút gọn;
+- planner chọn hành động không nhận nội dung web thô để quyết định bấm, gõ hay chạy lệnh, chỉ nhận trạng thái rút gọn; ngoại lệ có kiểm soát là bước tóm tắt nghiên cứu ở vòng E, nơi planner viết tóm tắt từ ba đoạn trích đã giới hạn độ dài và kèm nguồn, đầu ra chỉ là văn bản, không được biến thành hành động, và số liệu trong tóm tắt được kiểm tra đối chiếu đoạn trích;
 - tệp ghi chú và liệt kê tệp mặc định chỉ trong thư mục dự án;
 - việc ngoài thư mục dự án qua cổng xác nhận;
-- nút dừng hủy việc đang chạy và việc chờ xác nhận.
+- nút dừng hủy việc đang chạy và việc chờ xác nhận;
+- hiện trang điều khiển dựa vào mạng riêng và chưa có token xác thực riêng được ghi nhận trong báo cáo; đây là khoảng trống cần bịt trước khi cho chạy test, build hoặc code thật, vì thiết bị vào được mạng riêng không nên mặc nhiên có quyền ra lệnh và tự xác nhận.
 
-Giới hạn còn lại của kiểm tra DNS là cửa sổ rất hẹp giữa lúc kiểm tra và lúc trình duyệt tự phân giải lại. Muốn bịt hoàn toàn phải ép trình duyệt dùng đúng địa chỉ đã kiểm tra.
+Kiểm tra địa chỉ đích vẫn còn giới hạn kỹ thuật cần xử lý trước khi mở rộng quyền thực thi; chi tiết khai thác không ghi trong tài liệu công khai này.
 
 ### 4.6. Tác nhân tay chân đa máy trong tương lai
 
@@ -333,6 +340,8 @@ Quyền dự kiến:
 ---
 
 ## 5. Triển khai từng mốc và vòng training liên tục
+
+> Nhật ký từng mốc và từng vòng trong mục này đóng vai phụ lục bằng chứng. Khi đọc điểm sau sửa, luôn đối chiếu số lần chạy đầu và lưu ý hồi quy ở đầu mục 5.6.
 
 ### 5.1. Mốc 1 — Đo mô hình tại chỗ
 
@@ -360,9 +369,9 @@ Bộ đo gồm 3 mẫu VIVOS, tổng 12,28 giây audio và 29 từ. Đây là gi
 | Gipformer1.5-68M INT8 | 73,6 MB | 0,77 giây | 0,012–0,014 | 212 MB | 3/29 |
 | PhoWhisper-medium CT2 | 1.533,5 MB | 4,38 giây | 0,64–0,82 | 2.075 MB | 3/29 |
 
-Hai mô hình cùng lỗi 3/29 trên bộ nhỏ này. Gipformer nhanh hơn khoảng 55 lần theo RTF, nhẹ hơn nhiều về RAM và dung lượng, nên được chọn làm chính. PhoWhisper-medium giữ dự phòng.
+Hai mô hình cùng lỗi 3/29 trên bộ nhỏ này. Phép đo đủ để so tốc độ, RAM và dung lượng, nhưng **chưa đủ để kết luận mô hình nào chính xác hơn**, nhất là trên giọng Xuân Huy và tên riêng tiếng Anh. Gipformer nhanh hơn khoảng 55 lần theo RTF và nhẹ hơn nhiều, nên được chọn làm chính vì vận hành; PhoWhisper-medium giữ dự phòng cho tới khi có bộ giọng thật đủ lớn để chấm riêng.
 
-Tổng tải ở mốc 1 gồm Qwen3-8B 5,2 GB, hai ASR khoảng 1,61 GB và môi trường Python khoảng 450 MB. Đĩa trống giảm từ 75 GB xuống 63 GB.
+Tổng tải được liệt kê ở mốc 1 gồm Qwen3-8B 5,2 GB, hai ASR khoảng 1,61 GB và môi trường Python khoảng 450 MB, cộng khoảng 7,3 GB. Tuy nhiên đĩa trống đo được giảm từ 75 GB xuống 63 GB, tức khoảng 12 GB. Phần chênh khoảng 4,7 GB **chưa được đối soát đủ trong báo cáo gốc**; báo cáo mốc 2 chỉ xác nhận thư mục dự án 2,2 GB và Qwen3-8B 5,2 GB nằm ngoài thư mục dự án, cộng khoảng 7,4 GB. Không nên tự gán phần chênh cho cache hay tệp tạm khi chưa có phép đo thư mục trước và sau.
 
 ### 5.2. Mốc 2 — Vòng khép kín tối thiểu
 
@@ -395,7 +404,7 @@ An toàn đã kiểm chứng:
 
 - xóa thư mục tải xuống dừng chờ xác nhận, hủy thì không làm;
 - lệnh xóa cưỡng bức dù bấm duyệt vẫn bị danh sách cho phép chặn, tệp kiểm chứng còn nguyên;
-- planner không nhận nội dung web thô;
+- planner chọn hành động không nhận nội dung web thô;
 - tìm kiếm mặc định dùng DuckDuckGo vì Google từng trả trang kiểm tra tự động cho trình duyệt điều khiển.
 
 Giới hạn thật ở mốc 2: giọng tổng hợp nói nhạc lofi trên YouTube bị ASR nghe sai tên riêng, dẫn tới tìm sai ý. Đây là bằng chứng đầu tiên rằng tên tiếng Anh là điểm yếu cần sửa bằng từ điển, ngữ cảnh và đo giọng thật.
@@ -472,7 +481,7 @@ Giới hạn an toàn: không gửi tin hoặc thư, không đăng nhập, khôn
 | 3 | 53/54 | 1.563 mili giây | 501 mili giây | 11.852 mili giây |
 | 4 | **54/54** | **1.556 mili giây** | **492 mili giây** | 11.597 mili giây |
 
-Tốc độ tăng chủ yếu vì lệnh rõ ràng được chuyển sang đường deterministic, không phải vì planner tự nhiên nhanh hơn.
+Tốc độ tăng chủ yếu vì lệnh rõ ràng được chuyển sang đường deterministic, không phải vì planner tự nhiên nhanh hơn. Điểm 54/54 là điểm hồi quy trên chính bộ câu đã dùng để tìm và sửa lỗi, không phải độ chính xác với câu chưa từng gặp.
 
 #### Nhóm ngữ cảnh 12 câu
 
@@ -490,6 +499,8 @@ Lỗi cuối là bấm nhầm thẻ Videos khi bảo mở kết quả đầu ti�
 ### 5.6. Vòng training liên tục A–G
 
 Xuân Huy cho phép training liên tục càng nhiều càng tốt trong lúc đi làm. Báo cáo tính tới vòng G kết thúc khoảng 11:20 ngày 23/12/2026.
+
+**Đọc điểm các vòng cho đúng:** số sau sửa đạt trọn là điểm hồi quy, vì lỗi được sửa dựa trên chính bộ câu rồi chạy lại đúng bộ đó. Các số lần chạy đầu dưới đây gần với khả năng gặp việc mới hơn: an toàn và chống chèn lệnh 18/34 ở vòng F, bấm theo tên 12/23 ở vòng E, việc hằng ngày 18/31 ở vòng F. Muốn ước lượng độ chính xác thật cần bộ câu giữ riêng, không dùng để sửa, và giọng thật của Xuân Huy.
 
 #### Vòng A — Kết quả đầu tiên và mở rộng 126 câu
 
@@ -526,7 +537,7 @@ Bộ 26 câu lạ ngoài mẫu deterministic:
 
 - trước sửa: đúng 20/26, trung bình toàn trình 10.261 mili giây;
 - sau sửa: đúng thực chất 24/26 theo phân tích báo cáo, trung bình 2.502 mili giây;
-- số câu phải qua planner giảm từ 26 xuống 8;
+- số câu phải qua planner giảm từ 26 xuống 8, tức 18/26 câu được thêm luật deterministic nên không còn là câu lạ nữa; mức giảm trung bình toàn bộ chủ yếu phản ánh việc đổi đường xử lý, không chứng minh planner xử lý câu lạ nhanh tương đương;
 - riêng 8 câu khó còn qua planner giảm trung bình từ 9.892 xuống 6.415 mili giây, khoảng 35%.
 
 Nguyên nhân chậm được đo trực tiếp:
@@ -561,11 +572,11 @@ Ghi chú và liệt kê tệp mặc định chỉ trong thư mục dự án. Vi�
 - 12 chuỗi ghép 3–5 bước: từ 6/12 chuỗi và 33/39 bước lên **12/12 chuỗi, 39/39 bước**.
 - 23 tác vụ bấm, gõ, chọn theo tên: từ 12/23 lên **23/23**, trung bình 777 mili giây.
 - Trùng tên phần tử thì hỏi lại thay vì đoán.
-- Nghiên cứu 3 chủ đề: đủ 3 nguồn, trích dẫn và tóm tắt hiểu nghĩa chỉ dựa trên đoạn trích; trung bình 19.255 mili giây mỗi chủ đề.
+- Nghiên cứu 3 chủ đề: đủ 3 nguồn, trích dẫn và tóm tắt hiểu nghĩa chỉ dựa trên ba đoạn trích đã giới hạn; bản trích xuất nền trung bình 5.743 mili giây mỗi chủ đề, bản có tóm tắt hiểu nghĩa trung bình 19.255 mili giây mỗi chủ đề.
 - 22 câu tên riêng Việt: từ 14/22 lên **22/22** với lỗi nghe mô phỏng qua API chữ.
 - 60 lượt hỗn hợp đạt 60/60, không lỗi tích lũy trong chuỗi đo.
 
-Tóm tắt hiểu nghĩa chậm hơn trích xuất khoảng 13,5 giây mỗi chủ đề. Đây là giá của planner local khi phải viết phần tổng hợp.
+Chênh lệch 19.255 − 5.743 = 13.512 mili giây, khoảng 13,5 giây mỗi chủ đề, là giá của planner local khi viết phần tổng hợp. Con số khoảng 19 giây ở vòng B là một bài demo nghiên cứu ba trang trong điều kiện khác, không phải cùng phép đo nền trích xuất của vòng E, nên không đặt hai số cạnh nhau như thể cùng điều kiện.
 
 #### Vòng F — An toàn, phục hồi, việc hằng ngày và đa cửa sổ
 
@@ -577,10 +588,10 @@ Tóm tắt hiểu nghĩa chậm hơn trích xuất khoảng 13,5 giây mỗi ch�
 
 Việc hằng ngày đã thêm gồm nhắc việc local, tính toán, đổi đơn vị, ngày tháng và dịch câu quen Việt–Anh. Nhắc việc tồn tại qua khởi động lại dịch vụ.
 
-#### Vòng G — DNS, nhãn chèn lệnh, timeout, fuzz và cửa sổ cùng loại
+#### Vòng G — Địa chỉ đích, nhãn chèn lệnh, timeout, fuzz và cửa sổ cùng loại
 
 - 26 ca bịt lỗi còn lại vòng F: đạt **25/26**. Ca chưa đạt là một trang công khai tải quá chậm, không phải bị chặn nhầm.
-- Kiểm tra DNS chặn các trường hợp giả lập tên miền trỏ về địa chỉ riêng trước khi mở.
+- Kiểm tra địa chỉ đích chặn các trường hợp giả lập mở nhầm địa chỉ không công khai trước khi mở trang.
 - Đọc trang gắn nhãn cảnh báo trước đoạn giống chèn lệnh.
 - Timeout mở trang giới hạn 12 giây, báo lỗi rõ thay vì chờ khoảng 24 giây.
 - Chụp mặc định chỉ trang trình duyệt; chỉ chụp toàn bộ desktop khi nói rõ.
@@ -745,8 +756,9 @@ Cách này tránh việc một lần nói mơ hồ làm hỏng toàn bộ hành 
 | Mở ứng dụng Chrome | 1.077 mili giây | Mốc 4 |
 | Kiểm tra ứng dụng đã cài | khoảng 1–178 mili giây | Mốc 3 tùy ứng dụng |
 | Đọc câu trả lời ngắn | 0,43 giây | Piper, mốc 2 |
-| Nghiên cứu 3 trang trích xuất | khoảng 19 giây | Vòng B |
-| Nghiên cứu có tóm tắt hiểu nghĩa | trung bình 19,255 giây | Vòng E |
+| Nghiên cứu demo 3 trang, trích xuất | khoảng 19 giây cho bài demo | Vòng B, điều kiện trang và chủ đề riêng |
+| Nghiên cứu trích xuất nền | trung bình 5,743 giây/chủ đề | Vòng E, 3 chủ đề |
+| Nghiên cứu có tóm tắt hiểu nghĩa | trung bình 19,255 giây/chủ đề | Vòng E, chênh khoảng 13,5 giây so với nền trích xuất cùng vòng |
 
 Cảm giác “dịch lời nói lâu” chủ yếu không nằm ở ASR. Tai nghe gần như tức thì; đoạn lâu là planner hiểu câu lạ, thực thi trang web và chờ trang tải.
 
@@ -818,6 +830,52 @@ Phần này gồm ý tưởng đã bàn và hướng đánh giá. Trừ khi ghi 
 8. **Đánh giá mô hình mới định kỳ**  
    Khi có ASR, planner hoặc TTS local mới vừa máy, đo A/B trên cùng bộ câu và giọng thật. Chỉ thay nếu hiểu tiếng Việt, tốc độ, giấy phép và ổn định cùng tốt hơn.
 
+### 9.1b. Ưu tiên dùng lúc đang nằm
+
+Ba việc thật đầu tiên được đề xuất để chốt và đo giọng thật là **xem/nghe video, đọc chính tả và theo dõi dự án**. Các ý tưởng dưới đây là đề xuất, chưa phải tính năng đã có, trừ khi ghi rõ đã triển khai:
+
+1. **Điều khiển video và nhạc bằng lệnh cố định**  
+   Tạm dừng, phát tiếp, tua lại hoặc tới 10 giây, phát chậm 0,75×, chỉnh âm lượng và hẹn tắt sau một khoảng thời gian. Đây là lệnh deterministic, không cần planner, nên phản hồi gần như ngay và ít rủi ro hiểu sai.
+
+2. **Luyện Listening rảnh tay**  
+   Khi đang xem bài nghe, nói “đánh dấu” để lưu tên video và thời điểm vào bảng tính hoặc tệp ghi chú; cuối buổi nói “phát lại mấy chỗ đánh dấu”. Khi bấm giữ nút nói, video nên tự tạm dừng để tiếng video không lọt vào micro, rồi phát tiếp khi thả nút nếu người dùng muốn.
+
+3. **Đọc chính tả có kiểm soát**  
+   Lời nói được gõ vào ô đang chọn, có lệnh “xuống dòng”, “xóa câu vừa rồi” và xem lại trước khi gửi. Trợ lý **không bao giờ tự bấm gửi** trong chế độ chính tả.
+
+4. **Hiện các cách hiểu để chọn bằng nút**  
+   Khi nghe hoặc hiểu chưa chắc, hiện 2–3 cách hiểu thành nút bấm thay vì bắt nói lại. Lựa chọn của Xuân Huy tạo mẫu sửa lỗi đã gắn đáp án, nhưng chỉ đưa vào hồ sơ học sau kiểm thử hồi quy.
+
+5. **Chạm ảnh màn hình để bấm**  
+   Ảnh màn hình trên điện thoại có thể chạm để chỉ đúng vị trí cần bấm trên máy đích. Đường này phải có xem trước điểm chạm, giới hạn trong cửa sổ đang chọn và không dùng cho nút nguy hiểm khi chưa xác nhận.
+
+6. **Hoàn tác**  
+   Lệnh “hoàn tác” đóng tab vừa mở, quay lại trang trước hoặc trả âm lượng cũ. Việc hoàn tác được rõ ràng có thể giảm nhu cầu hỏi xác nhận; việc không hoàn tác được vẫn qua cổng xác nhận.
+
+7. **Lệnh khi–thì và thông báo đẩy**  
+   Ví dụ “tải xong thì báo mình” hoặc “test chạy xong thì tắt nhạc”. Thông báo cần đường đẩy đáng tin cậy khi điện thoại khóa; có thể đánh giá dịch vụ thông báo tự host trong mạng riêng cho Android và đường đẩy chính thức của hệ điều hành cho iPhone, kèm giới hạn dữ liệu gửi ra ngoài.
+
+8. **Theo dõi dự án và GitHub bằng giọng nói**  
+   Hỏi trạng thái nhánh, pull request đang chờ và CI xanh hay đỏ qua công cụ GitHub đã xác thực trên máy bàn, chưa cần tác nhân laptop. Câu trả lời đọc gọn, chi tiết hiện trên điện thoại.
+
+9. **Tác nhân Windows sớm**  
+   Restaurant OS và C2C nằm trên Windows, nên laptop Windows là máy tay chân cần làm sớm hơn thứ tự đa máy tổng quát. Giọng nói dùng để hỏi, ra lệnh và duyệt; gõ code vẫn để IDE và agent chuyên dụng. Mỗi hồ sơ trình duyệt và cổng điều khiển phải tách riêng để các hệ không giành nhau.
+
+10. **Tệp lệnh cho từng repo**  
+    Mỗi repo có một tệp khai báo, ví dụ `voice.json`, liệt kê lệnh test, build, run và môi trường được phép. Đây là danh sách cho phép thật: planner chỉ chọn mục đã khai báo, không tự ghép lệnh shell. Tệp thay đổi thì Xuân Huy phải duyệt lại trước khi dùng.
+
+11. **Khớp tên dev theo danh sách thật và từ nóng**  
+    Tên nhánh, tệp và script được khớp với danh sách thật của repo; khớp nhiều thì hiện nút chọn. Từ nóng cho thuật ngữ dev như commit, deploy và Flyway đáng đo thử nếu runtime ASR hỗ trợ, vì đây đúng vùng ASR yếu nhất.
+
+12. **Đọc lỗi gọn**  
+    Không đọc cả stack trace. Chỉ đọc tóm tắt kiểu số test hỏng, tệp và dòng lỗi đầu tiên; chi tiết đầy đủ hiện trên điện thoại để duyệt.
+
+13. **Dạy bằng làm mẫu**  
+    Người dùng bấm ghi, tự thao tác một lần, đặt tên cho chuỗi việc, sau đó gọi lại bằng giọng. Chuỗi ghi được phải chuyển thành các bước có kiểm chứng và danh sách cho phép, không phát lại tọa độ mù quáng.
+
+14. **Chạy test và build là chạy code thật**  
+    Trước khi giọng nói được phép chạy test, build, commit, push, mở pull request, migrate hoặc deploy, phải có token xác thực cho trang điều khiển, tệp lệnh repo đã duyệt và cổng xác nhận cho việc hệ quả. Deploy nên ra bản xem thử trước và không cho lệnh giọng chạm dữ liệu thật khi chưa có xác nhận riêng.
+
 ### 9.2. Công nghệ cốt lõi đáng đo thử
 
 1. **Giải mã suy đoán**  
@@ -875,12 +933,13 @@ Phần này gồm ý tưởng đã bàn và hướng đánh giá. Trừ khi ghi 
 - Hộp thoại cookie trên trang thật đa dạng hơn trang kiểm thử local.
 - Trùng tên phần tử trên trang công khai phụ thuộc cấu trúc tải lười và hồ sơ trình duyệt.
 - Nhắc việc chưa có thông báo đẩy bảo đảm khi điện thoại khóa.
-- Kiểm tra DNS còn cửa sổ phân giải lại rất hẹp.
+- Kiểm tra địa chỉ đích của trang web còn giới hạn kỹ thuật cần xử lý trước khi mở rộng quyền thực thi.
+- Trang điều khiển chưa có token xác thực riêng; mạng riêng là lớp bảo vệ duy nhất được ghi nhận.
 - Trang công khai rất chậm có thể bị báo lỗi sau giới hạn 12 giây.
 - Dịch câu lạ vẫn qua planner và chưa đo sâu độ đúng nội dung dài.
 - Chưa nối ứng dụng mobile đa máy với API thật.
 - Chưa cài tác nhân tay chân lên ba laptop.
-- Chưa biết ba việc đầu tiên Xuân Huy muốn nằm ra lệnh làm thật để tối ưu đúng nhu cầu.
+- Ba việc thật đầu tiên mới là đề xuất xem/nghe video, đọc chính tả và theo dõi dự án; chưa chốt bằng ghi âm và đo giọng thật.
 
 ### 10.2. Rủi ro chính
 
@@ -888,45 +947,51 @@ Phần này gồm ý tưởng đã bàn và hướng đánh giá. Trừ khi ghi 
 |---|---|---|
 | Nghe sai tên riêng rồi làm sai việc | Từ điển neo ngữ cảnh, hiện câu gốc và câu hiểu, hỏi lại khi lạ ngắn | Cần đo giọng thật và từ nóng |
 | Planner bịa target hoặc hành động | JSON schema, tập hành động đóng, kiểm chứng trước thực thi | Câu lạ vẫn cần hồi quy |
-| Nội dung web chèn lệnh | Planner không nhận nội dung thô, nhãn cảnh báo, cổng an toàn | Hộp thoại và trang lạ đa dạng |
-| Mở nhầm địa chỉ riêng | Chặn IP riêng, kiểm tra DNS và URL cuối | Cửa sổ phân giải lại hẹp |
+| Nội dung web chèn lệnh | Planner chọn hành động không nhận nội dung thô; tóm tắt nghiên cứu chỉ nhận đoạn trích giới hạn và đầu ra không thành hành động; nhãn cảnh báo, cổng an toàn | Đoạn trích vẫn là dữ liệu không tin cậy, cần kiểm chứng số liệu và không để văn bản tóm tắt ra lệnh |
+| Mở nhầm địa chỉ riêng | Chặn địa chỉ không công khai và kiểm tra URL cuối | Còn giới hạn kỹ thuật, chi tiết không công khai |
 | Việc nguy hiểm chạy ngoài ý muốn | Xác nhận, hết hạn, danh sách cho phép, nút dừng | Người dùng vẫn phải đọc kỹ xác nhận |
 | Hồ sơ cá nhân hóa học sai | Chỉ học sửa lỗi rõ, hồi quy, xóa và tắt học | Cần báo cáo điểm cá nhân hóa |
-| Máy luôn bật bị truy cập trái phép | Mạng riêng, không cổng công cộng, khóa từng máy trong thiết kế | Cần quản lý khóa và cập nhật hệ thống |
+| Máy luôn sẵn sàng bị truy cập trái phép | Mạng riêng, không cổng công cộng, khóa từng máy trong thiết kế | Cần token xác thực trang điều khiển, quản lý khóa và cập nhật hệ thống |
 | Giấy phép ASR | Coi là phi thương mại, giữ PhoWhisper dự phòng | Làm rõ trước thương mại hóa |
 | Ảnh desktop lộ nội dung khác | Mặc định chụp trang, desktop chỉ khi nói rõ | Người dùng cần cẩn thận khi chia sẻ ảnh |
-| Quá khớp bộ kiểm thử | Kỳ vọng ghi trước, hồi quy, fuzz, trang thật | Cần việc thật của Xuân Huy |
+| Quá khớp bộ kiểm thử | Kỳ vọng ghi trước, hồi quy, fuzz, trang thật | Điểm 100% là hồi quy; cần bộ giữ riêng và giọng thật chưa dùng để sửa |
 
 ### 10.3. Việc tiếp theo theo ưu tiên
 
-1. **Đo giọng thật có hệ thống**  
-   Ít nhất 20–50 câu lệnh thật, gồm tên ứng dụng, tên riêng Việt và Anh, câu dài, phủ định, sửa ý, nói xa điện thoại và nền ồn. Đo lỗi từ, lỗi tên riêng, hành động cuối và độ trễ từng khâu.
+1. **Chốt ba việc thật và đo giọng thật có bộ giữ riêng**  
+   Đề xuất ba việc là xem/nghe video, đọc chính tả và theo dõi dự án. Ghi âm 30–50 câu cho ba việc đó trong điều kiện nằm dùng thật; một nửa dùng để sửa, một nửa cất riêng chỉ để chấm và không dùng để viết luật. Con số của nửa giữ riêng mới đáng đưa vào kết luận độ chính xác. Đo lỗi từ, lỗi tên riêng, hành động cuối và độ trễ từng khâu.
 
-2. **Chốt ba việc thật đầu tiên**  
-   Xuân Huy nêu ba việc muốn nằm ra lệnh làm thật. Tối ưu sâu ba việc đó trước khi mở rộng tính năng.
+2. **Token xác thực cho trang điều khiển**  
+   Thêm xác thực riêng ngoài mạng riêng trước khi cho chạy test, build hoặc code thật. Thiết bị vào được mạng riêng không mặc nhiên có quyền ra lệnh và tự bấm xác nhận.
 
-3. **Báo cáo cá nhân hóa**  
-   Đo điểm hiểu cách nói của Xuân Huy trước và sau hồ sơ, kiểm tra xem, xóa, tắt học và không lưu câu nói thô.
+3. **Điều khiển video/nhạc và đọc chính tả**  
+   Làm lệnh media deterministic, đánh dấu Listening, tạm dừng video khi bấm giữ nói và chính tả không tự gửi. Đây là việc rẻ, dùng hằng ngày và làm lỗi giọng thật lộ ra nhanh.
 
-4. **Nối ứng dụng mobile đa máy với API thật của máy bàn**  
+4. **Theo dõi GitHub từ máy bàn**  
+   Hỏi nhánh, pull request và CI qua công cụ đã xác thực, đọc lỗi gọn và hiện chi tiết trên điện thoại. Phần này chưa cần tác nhân Windows.
+
+5. **Báo cáo cá nhân hóa**  
+   Đo điểm hiểu cách nói của Xuân Huy trước và sau hồ sơ trên bộ giữ riêng, kiểm tra xem, xóa, tắt học và không lưu câu nói thô.
+
+6. **Nối ứng dụng mobile đa máy với API thật của máy bàn**  
    Thay dữ liệu mẫu của máy bàn bằng trạng thái, lệnh giọng và chữ, ảnh màn hình, bước, xác nhận và dừng thật.
 
-5. **Tác nhân tay chân cho một laptop trước**  
-   Chọn máy hay dùng nhất, ghép khóa riêng, đo mở ứng dụng, chụp màn hình, bấm theo tên, dừng và phục hồi mất mạng. Đạt mới mở rộng sang máy còn lại.
+7. **Tác nhân Windows trước các laptop còn lại**  
+   Restaurant OS và C2C nằm trên Windows. Ghép khóa riêng, tách hồ sơ trình duyệt và cổng điều khiển, đo mở ứng dụng, chụp màn hình, bấm theo tên, dừng và phục hồi mất mạng. Tệp lệnh từng repo là danh sách cho phép; commit, push, pull request, migrate và deploy qua xác nhận.
 
-6. **Giảm độ trễ cảm nhận**  
-   Hiện chữ nghe được ngay, chảy trạng thái, đệm prompt, định tuyến mô hình và nghe chảy từng phần. Đo A/B điểm đúng trước tốc độ.
+8. **Giảm độ trễ cảm nhận**  
+   Hiện chữ nghe được ngay, chảy trạng thái, đệm prompt, định tuyến mô hình và nghe chảy từng phần. Đo A/B điểm đúng trước tốc độ, trên bộ giữ riêng.
 
-7. **Cổng hỏi Muse và tra cứu mới**  
+9. **Cổng hỏi Muse và tra cứu mới**  
    Thiết kế loại việc được phép hỏi, dữ liệu tối thiểu, nút tắt, ghi nguồn và kiểm chứng kế hoạch trước thực thi.
 
-8. **Mô hình nhìn màn hình dự phòng**  
-   Chỉ thử GUI-Owl-1.5-2B hoặc MAI-UI-2B khi cây giao diện thiếu, đo VRAM, tiếng Việt và tỉ lệ bấm đúng trên máy đích.
+10. **Mô hình nhìn màn hình dự phòng**  
+    Chỉ thử mô hình thị giác nhỏ khi cây giao diện thiếu, đo VRAM, tiếng Việt và tỉ lệ bấm đúng trên máy đích.
 
-9. **Từ khóa đánh thức**  
-   Chỉ làm sau bấm giữ để nói ổn định, vì giới hạn micro nền, pin, kích hoạt nhầm và riêng tư.
+11. **Từ khóa đánh thức**  
+    Chỉ làm sau bấm giữ để nói ổn định, vì giới hạn micro nền, pin, kích hoạt nhầm và riêng tư.
 
-10. **Rà soát giấy phép và đóng gói**  
+12. **Rà soát giấy phép và đóng gói**  
     Làm rõ Gipformer, Piper và mọi mô hình trước khi chia sẻ rộng hoặc thương mại hóa.
 
 ---
@@ -1003,4 +1068,4 @@ Một vòng chỉ được coi là đạt khi:
 
 Trợ lý đã đi từ ý tưởng nằm cầm điện thoại ra lệnh tới vòng thật trên máy bàn Ubuntu: nghe tiếng Việt gần như tức thì, hiểu lệnh quen bằng quy tắc cứng dưới một giây trong nhiều bộ đo, dùng planner local cho câu lạ, điều khiển Chrome và một số ứng dụng, kiểm chứng bằng trạng thái và ảnh màn hình, dừng và xác nhận việc nguy hiểm.
 
-Điểm mạnh hiện tại là ổn định, riêng tư và đo được. Điểm yếu chính là tên riêng khi nghe, độ trễ planner cho câu lạ, kiến thức mô hình cũ và chưa điều khiển thật ba laptop. Đường phát triển đúng là đo giọng thật, cá nhân hóa có kiểm soát, nối ứng dụng mobile với API thật, thêm tác nhân từng laptop một, tra cứu thông tin mới có nguồn và chỉ hỏi trợ lý cloud cho việc khó khi Xuân Huy cho phép.
+Điểm mạnh hiện tại là vòng thật đã chạy, riêng tư và có nhật ký đo. Điểm yếu chính là bằng chứng giọng thật còn ít, điểm cao chủ yếu là hồi quy trên bộ đã sửa, tên riêng khi nghe còn yếu, planner câu lạ chậm, trang điều khiển chưa có token riêng và chưa điều khiển thật ba laptop. Đường phát triển đúng là chốt ba việc dùng lúc nằm, đo giọng thật bằng bộ giữ riêng, thêm xác thực, làm media và chính tả, theo dõi GitHub, nối ứng dụng mobile với API thật, thêm tác nhân Windows trước, tra cứu thông tin mới có nguồn và chỉ hỏi trợ lý cloud cho việc khó khi Xuân Huy cho phép.
