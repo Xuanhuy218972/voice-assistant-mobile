@@ -1070,3 +1070,35 @@ Một vòng chỉ được coi là đạt khi:
 Trợ lý đã đi từ ý tưởng nằm cầm điện thoại ra lệnh tới vòng thật trên máy bàn Ubuntu: nghe tiếng Việt gần như tức thì, hiểu lệnh quen bằng quy tắc cứng dưới một giây trong nhiều bộ đo, dùng planner local cho câu lạ, điều khiển Chrome và một số ứng dụng, kiểm chứng bằng trạng thái và ảnh màn hình, dừng và xác nhận việc nguy hiểm.
 
 Điểm mạnh hiện tại là vòng thật đã chạy, riêng tư và có nhật ký đo. Điểm yếu chính là bằng chứng giọng thật còn ít, điểm cao chủ yếu là hồi quy trên bộ đã sửa, tên riêng khi nghe còn yếu, planner câu lạ chậm, trang điều khiển chưa có token riêng và chưa điều khiển thật ba laptop. Đường phát triển đúng là chốt ba việc dùng lúc nằm, đo giọng thật bằng bộ giữ riêng, thêm xác thực, làm media và chính tả, theo dõi GitHub, nối ứng dụng mobile với API thật, thêm tác nhân Windows trước, tra cứu thông tin mới có nguồn và chỉ hỏi trợ lý cloud cho việc khó khi Xuân Huy cho phép.
+
+## Phụ lục đổi kiến trúc tối 23/12/2026
+
+Xuân Huy chốt đổi kiến trúc ngay sau khi giọng thật vấp hai câu liên tiếp
+(mở video tên riêng bị cổng mơ hồ chặn; "open Gemini" nghe đúng nhưng
+không mở) và nhận xét cái gì cũng phải thêm luật. Hướng vá luật từng câu
+bị bỏ: điểm hồi quy cao không còn được coi là bằng chứng dùng thật tốt.
+
+Kiến trúc mới: planner gọn là đường chính cho câu lạ có động từ + đối
+tượng rõ, công cụ cố định, kế hoạch JSON kiểm chứng, việc nguy hiểm vẫn
+chờ xác nhận. Trang/ứng dụng/tên riêng/biệt danh nằm trong tệp đăng ký
+dữ liệu local sửa được, khớp mờ, nhiều ứng viên hiện nút chọn. Học từ sửa
+lỗi qua nút chọn cách hiểu: lưu cặp nghe-sai → đúng trong hồ sơ local,
+xem/xóa/tắt học được, không lưu audio thô. Luật cố định chỉ giữ media tức
+thì, dừng, xác nhận nguy hiểm và lệnh thật rõ ràng. Ba việc thật ưu tiên:
+xem/nghe video, đọc chính tả không tự gửi, theo dõi dự án/GitHub; câu
+ngoài ba việc đi planner + công cụ chung. Đánh giá bằng bộ giữ riêng chưa
+từng dùng để sửa, điểm lần đầu, không sửa theo nguyên văn rồi chấm lại.
+Cổng hỏi Muse cho việc khó chỉ là thiết kế, chưa gửi dữ liệu ra ngoài.
+
+Số đo đổi kiến trúc: bộ giữ riêng 24 câu lạ niêm phong trước khi chạy,
+planner gọn Qwen3-8B đạt 21/24 lần đầu, hỏi lại 0, trung vị khoảng
+4,1 giây; prompt cũ 19/24, trung vị khoảng 4,9 giây; Qwen2.5-3B gọn
+17/24, trung vị khoảng 1,0 giây nhưng yếu hơn nên chỉ giữ dự phòng.
+Không sửa theo nguyên văn bộ giữ riêng. Kiểm chứng thật: "open Gemini"
+mở đúng trang Gemini qua sổ đăng ký khoảng 2,1 giây, mở video tên riêng
+mới trên YouTube và tìm clip lạ đều mở đúng, việc xóa chờ xác nhận rồi
+hủy an toàn, học/xóa cặp sửa lỗi hoạt động, token ghép nối không đổi.
+Giới hạn còn lại: planner vẫn nhầm mở ứng dụng/mở trang với tên chưa có
+trong sổ đăng ký, câu kiến thức có ca rất chậm và lẫn chữ Hán, hỏi trạng
+thái kho GitHub bằng cách nói lạ còn rơi planner mở tìm kiếm. Chưa kiểm
+chứng đủ giọng thật của Xuân Huy.

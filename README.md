@@ -147,3 +147,25 @@ laptop hay dùng nhất.
 - `tests/` — máy chủ giả lập API bộ não và kiểm thử giao diện local.
 - `icons/*.png` và `screenshots/` chỉ giữ ở bản local trong đợt đầu: ảnh PNG
   nhị phân và ảnh chụp màn hình kiểm chứng chưa đưa lên kho GitHub.
+
+## Đổi kiến trúc 23/12/2026 — bỏ vá luật từng câu
+
+Giọng thật chứng minh hướng vá luật không dùng được: mở video tên riêng bị
+cổng mơ hồ chặn, "open Gemini" nghe đúng nhưng không mở. Từ tối 23/12:
+
+- **Planner là đường chính cho câu lạ** có động từ + đối tượng rõ: prompt
+  gọn, danh sách công cụ cố định, kế hoạch JSON có kiểm chứng. Cổng mơ hồ
+  cũ không còn chặn câu rõ ràng; chỉ hỏi khi thiếu thông tin thật, nguy
+  hiểm hoặc nguy cơ làm ngược (phủ định/media phá qua giọng).
+- **Trang, ứng dụng, tên riêng là dữ liệu** trong `registry.json` trên máy
+  bàn, sửa được không cần sửa code. Khớp mờ tên nghe lệch, nhiều ứng viên
+  thì hiện nút chọn.
+- **Học từ sửa lỗi:** bấm chọn cách hiểu đúng trên điện thoại là lưu cặp
+  nghe-sai → đúng vào hồ sơ local, lần sau tự áp dụng. Nói "xem sửa lỗi đã
+  học", "xóa sửa lỗi ...", "tắt/bật học sửa lỗi" để quản lý. Không lưu
+  audio thô.
+- Luật cố định chỉ còn media tức thì, dừng, xác nhận nguy hiểm và lệnh
+  thật rõ ràng. Ba việc ưu tiên: xem/nghe video, đọc chính tả không tự
+  gửi, theo dõi dự án/GitHub.
+- Đánh giá bằng bộ câu giữ riêng chưa dùng để sửa, báo điểm lần đầu; điểm
+  hồi quy không còn gọi là độ chính xác.
