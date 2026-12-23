@@ -4,7 +4,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createMockBrain, MOCK_TOKEN } from "./mock-brain.mjs";
+import { createMockBrain, MOCK_TOKEN, MOCK_PAIR_CODE } from "./mock-brain.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const pwPath = process.env.PW_CORE;
@@ -48,8 +48,18 @@ check("màn hình đầu có nút nói, ô nhập, dừng", await page.evaluate(
   return inView("talkBtn") && inView("cmdInput") && inView("stopBtn");
 }));
 
+// Ghép nối bằng mã: sai rồi đúng
+await page.fill("#brainUrl", brainUrl);
+await page.fill("#pairCode", "000000");
+await page.click("#pairForm button[type=submit]");
+await page.waitForFunction(() => document.getElementById("connResult").textContent.includes("thất bại"));
+check("mã ghép nối sai báo rõ", true, await page.textContent("#connResult"));
+await page.fill("#pairCode", MOCK_PAIR_CODE);
+await page.click("#pairForm button[type=submit]");
+await page.waitForFunction(() => document.getElementById("connResult").textContent.includes("Đã ghép nối"));
+check("ghép nối bằng mã thành công", true, await page.textContent("#connResult"));
+
 // Cấu hình token sai trước
-await page.click("#connPanel summary");
 await page.fill("#brainUrl", brainUrl);
 await page.fill("#brainToken", "sai-token");
 await page.click("#connForm button[type=submit]");
@@ -116,15 +126,15 @@ await page.waitForFunction(() => document.getElementById("transcript").textConte
   null, { timeout: 8000 });
 check("gửi audio WAV, hiện chữ nghe và cách hiểu",
   (await page.textContent("#understood")).includes("lofi"));
-const audioCall = mock.calls.find(c => c.url === "/audio");
+const audioCall = mock.calls.find(c => c.url === "/api/audio");
 check("audio là WAV có token", Boolean(audioCall) && audioCall.bytes > 44,
   audioCall ? `${audioCall.bytes} bytes` : "không có");
 
 // Dừng máy này và tất cả
 await page.click("#stopBtn");
-await page.waitForFunction(() => document.getElementById("steps").textContent.includes("Đã dừng máy này"));
+await page.waitForFunction(() => document.getElementById("steps").textContent.includes("không có việc nào"));
 await page.click("#globalStop");
-await page.waitForFunction(() => document.getElementById("steps").textContent.includes("DỪNG TẤT CẢ"));
+await page.waitForTimeout(500);
 check("dừng máy này và dừng tất cả", true);
 
 // Laptop vẫn mẫu

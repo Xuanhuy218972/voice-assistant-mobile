@@ -1,12 +1,13 @@
 # Ứng dụng mobile điều khiển nhiều máy
 
-Ứng dụng web cài được như app (PWA) cho Xuân Huy. Máy bàn Ubuntu đã sẵn sàng
-nối API thật của bộ não: người dùng nhập địa chỉ bộ não và token xác thực
-trong ứng dụng, hai giá trị này chỉ lưu local trên điện thoại, không nằm
-trong mã nguồn hay kho công khai. Chưa cấu hình thì máy bàn hiện dữ liệu mẫu
-ghi rõ là mẫu. Ba laptop **chưa cài tác nhân**, chưa điều khiển được thật.
-Ứng dụng đã kiểm thử với máy chủ giả lập local; **chưa kiểm chứng với bộ não
-thật** vì vòng training trên Ubuntu đang chạy.
+Ứng dụng web cài được như app (PWA) cho Xuân Huy. Ứng dụng được chính máy
+bàn Ubuntu phục vụ tại đường `/app/` trên cùng địa chỉ HTTPS mạng riêng của
+bộ não (không mở mạng công cộng, địa chỉ cụ thể không ghi trong kho công
+khai). Ghép nối bằng mã ngắn hạn một lần: ứng dụng đổi mã lấy token xác
+thực và chỉ lưu token local trên điện thoại, không nằm trong mã nguồn hay
+kho công khai. Ba laptop **chưa cài tác nhân**, chưa điều khiển được thật.
+Đã kiểm chứng đầu-cuối với bộ não thật ngày 23/12/2026 (xem mục Nối bộ não
+thật); còn thiếu kiểm chứng bằng giọng thật của Xuân Huy trên điện thoại.
 
 Giao diện theo video tham khảo của Xuân Huy: quả cầu hạt trắng–cyan trên nền
 navy gần đen làm lõi trạng thái ở trung tâm, bốn máy là nút vệ tinh quanh quỹ
@@ -85,50 +86,56 @@ Ghép nối máy mới: bộ não tạo mã ghép một lần, nhập mã trên 
 cấp khóa riêng cho máy đó, điện thoại hiện máy mới trong vòng vệ tinh sau
 khi nhịp sống đầu tiên về.
 
-## Mở thử
+## Mở ứng dụng
 
-Chạy máy chủ tĩnh trong thư mục này rồi mở trên điện thoại cùng mạng riêng:
-
-```bash
-cd ~/workspace/voice-assistant-mobile
-python3 -m http.server 8899
-```
-
-Trên điện thoại mở địa chỉ của máy đang phục vụ (qua Tailscale), rồi chọn
-"Thêm vào màn hình chính" để cài như app. Micro thật cần HTTPS: bản nối API
-thật sẽ phục vụ app này từ chính máy bàn Ubuntu qua Tailscale Serve HTTPS
-như trang trợ lý hiện tại, lúc đó nút bấm giữ để nói mới thu âm thật.
+Mở địa chỉ HTTPS mạng riêng của bộ não rồi thêm `/app/` ở cuối, trên điện
+thoại đã vào mạng riêng. Chọn "Thêm vào màn hình chính" để cài như app.
+Trang phục vụ qua HTTPS nên nút bấm giữ để nói thu âm thật được.
 
 ## Nối bộ não thật
 
-Trong ứng dụng mở phần **Kết nối bộ não Ubuntu**, nhập địa chỉ HTTPS của bộ
-não trong mạng riêng và token xác thực, bấm **Lưu và kiểm tra kết nối**.
-Ứng dụng gọi API của bộ não với token dạng Bearer:
+Mở phần **Kết nối bộ não Ubuntu**, nhập mã ghép nối 6 số ngắn hạn được cấp
+riêng rồi bấm **Ghép nối với bộ não**. Mã dùng một lần, hết hạn ngắn, sai
+quá 5 lần bị hủy; ứng dụng nhận token và nhớ trên điện thoại, lần sau mở là
+dùng. Nhập tay địa chỉ và token vẫn còn làm đường dự phòng. Ứng dụng gọi
+API thật của bộ não với token dạng Bearer:
 
 | Đường gọi | Việc |
 |---|---|
-| `GET /health` | Trạng thái, tai nghe sẵn sàng, đang bận, việc chờ xác nhận |
-| `POST /command` | Gửi lệnh chữ, nhận bước, kết quả, ảnh màn hình, cách hiểu thay thế |
-| `POST /audio` | Gửi WAV 16 kHz mono từ nút bấm giữ, nhận chữ nghe được và cách hiểu đã sửa |
-| `POST /confirm` | Xác nhận hoặc hủy việc nguy hiểm |
-| `POST /stop` | Dừng máy này hoặc dừng tất cả |
-| `POST /screenshot` | Chụp màn hình mới |
-| `POST /tap` | Chạm ảnh màn hình, gửi tọa độ tương đối 0–1 |
-| `GET /reminders` | Nhắc việc đang chờ |
+| `POST /api/pair` | Đổi mã ghép nối một lần lấy token |
+| `GET /health` | Trạng thái cơ bản, tai nghe sẵn sàng |
+| `GET /api/status` | Trạng thái đầy đủ, việc chờ xác nhận, nhắc việc |
+| `POST /api/command` | Gửi lệnh chữ, nhận bước, kết quả, ảnh màn hình, lựa chọn cách hiểu |
+| `POST /api/audio` | Gửi WAV 16 kHz mono từ nút bấm giữ, nhận chữ nghe được và cách hiểu đã sửa |
+| `POST /api/choice` | Ghi lựa chọn cách hiểu làm mẫu sửa lỗi |
+| `POST /api/confirm` | Xác nhận hoặc hủy việc nguy hiểm |
+| `POST /api/stop` | Dừng việc đang chạy/chờ xác nhận |
+| `POST /api/tap` | Chạm ảnh màn hình, gửi tọa độ tương đối 0–1 |
+| `POST /api/media/pause` | Tạm dừng video/nhạc khi bấm giữ nút nói |
+| `POST /api/tts` | Đọc trả lời bằng giọng nói |
 
 Nút điều khiển video/nhạc, đọc chính tả, đánh dấu Listening và hoàn tác gửi
 lệnh chữ tương ứng tới bộ não. Lỗi mạng, token sai và máy bận đều hiện rõ,
 không mất lệnh im lặng; lệnh chữ tự thử lại có giới hạn.
 
-Kiểm thử với máy chủ giả lập local (`tests/mock-brain.mjs` +
-`tests/e2e.mjs`, khổ 390×844): kết nối, token sai, lệnh chữ, audio WAV,
-cách hiểu thay thế, media, chính tả, hoàn tác, xác nhận/hủy, chạm ảnh,
-dừng, nhắc việc và laptop mẫu — 17/17 đạt. Đây là giả lập, chưa phải bằng
-chứng với bộ não thật.
+Kiểm thử giả lập local (`tests/mock-brain.mjs` + `tests/e2e.mjs`, khổ
+390×844, đúng hình dạng API thật): ghép nối sai/đúng, token sai, lệnh chữ,
+audio WAV, cách hiểu thay thế, media, chính tả, hoàn tác, xác nhận/hủy,
+chạm ảnh, dừng, nhắc việc và laptop mẫu — 19/19 đạt.
 
-Bước còn lại khi training dừng: nhập địa chỉ và token thật trên điện thoại,
-kiểm chứng giọng thật đầu-cuối, rồi viết tác nhân tay chân cho laptop hay
-dùng nhất.
+Kiểm chứng với bộ não thật trên Ubuntu tối 23/12/2026: ghép nối mã một lần
+(sai bị chặn, đúng nhận token, dùng lại bị chặn), trạng thái có token,
+không token bị chặn, kiểm tra Chrome đã cài, mở nhạc lofi trên YouTube đúng
+truy vấn, ảnh màn hình PNG thật, audio giọng tổng hợp qua tai nghe thật,
+cổng xác nhận việc nguy hiểm rồi hủy, chính tả chèn/xóa/kết thúc không tự
+gửi, media phát/tạm dừng/tua lại 10 giây/phát chậm 0,75 lần trên trang thử,
+dừng và trạng thái cuối sạch. Lỗi phát hiện khi nối thật đã sửa: truy vấn
+lofi bị hiểu thành nhạc của nghệ sĩ, phát tiếp trên trang không có video
+treo lâu, tua lại bị hiểu ngược, phát chậm chưa có luật cố định.
+
+Còn lại: kiểm chứng bằng giọng thật của Xuân Huy trên điện thoại (30–50 câu
+cho ba việc thật, nửa giữ riêng để chấm), rồi viết tác nhân tay chân cho
+laptop hay dùng nhất.
 
 ## Tệp trong thư mục
 

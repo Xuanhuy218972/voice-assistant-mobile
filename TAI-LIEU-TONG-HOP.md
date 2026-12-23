@@ -15,7 +15,7 @@
 | Trạng thái | Nội dung |
 |---|---|
 | **Đã chạy thật** | Trên máy bàn Ubuntu: nghe tiếng Việt bằng Gipformer, planner Qwen3-8B, điều khiển Chrome và một số ứng dụng desktop, chụp màn hình, xác nhận việc nguy hiểm, nút dừng, nhắc việc, ghi chú, tính toán, nghiên cứu web có trích xuất và tóm tắt. Điện thoại thật đã ra lệnh thành công vài câu, gồm tìm nhạc và mở Chrome. |
-| **Dữ liệu mẫu** | Ba laptop trong ứng dụng mobile đa máy vẫn là trạng thái mẫu, chưa cài tác nhân. Máy bàn trong ứng dụng đã sẵn sàng nối API thật khi nhập địa chỉ và token, nhưng mới kiểm thử bằng máy chủ giả lập local, chưa kiểm chứng với bộ não thật vì training đang chạy. |
+| **Dữ liệu mẫu** | Ba laptop trong ứng dụng mobile đa máy vẫn là trạng thái mẫu, chưa cài tác nhân. Máy bàn trong ứng dụng đã nối và kiểm chứng với bộ não thật tối 23/12/2026 qua ghép nối mã ngắn hạn một lần; còn thiếu kiểm chứng bằng giọng thật của Xuân Huy trên điện thoại. |
 | **Chưa làm** | Tác nhân tay chân trên MacBook, laptop Windows và laptop Ubuntu; token xác thực riêng cho trang điều khiển; đo giọng thật có hệ thống; thông báo đẩy bảo đảm khi điện thoại khóa; từ khóa đánh thức luôn nghe; mô hình nhìn màn hình thường trú. |
 | **Việc tiếp theo** | Chốt ba việc thật muốn nằm ra lệnh — đề xuất xem/nghe video, đọc chính tả và theo dõi dự án — ghi âm 30–50 câu cho ba việc đó, một nửa để sửa và một nửa giữ riêng chỉ để chấm. Thêm token xác thực trước khi cho chạy test hoặc code thật. Sau đó nhập địa chỉ và token thật để kiểm chứng ứng dụng mobile với bộ não thật, rồi làm tác nhân Windows sớm vì Restaurant OS và C2C nằm trên Windows. |
 
@@ -643,7 +643,7 @@ Phải phân biệt rõ:
 
 - **Đã thật trên máy bàn Ubuntu**: ASR, planner, điều khiển Chrome và một số ứng dụng, xác nhận, dừng, ảnh màn hình, nhắc việc và nhật ký.
 - **Mẫu trong ứng dụng mobile đa máy**: trạng thái ba laptop, vì chưa cài tác nhân tay chân.
-- **Sẵn sàng nối API thật**: ứng dụng có cấu hình địa chỉ bộ não và token lưu local trên điện thoại, kiểm tra kết nối, lệnh chữ, ghi âm WAV 16 kHz mono, chữ nghe được và cách hiểu đã sửa, bước, ảnh màn hình, xác nhận/hủy, dừng, nhắc việc, nút media/chính tả/hoàn tác, nút chọn cách hiểu và chạm ảnh màn hình. Đã kiểm thử 17/17 với máy chủ giả lập local ở khổ 390×844.
+- **Đã nối API thật**: ứng dụng được máy bàn phục vụ tại `/app/` trên cùng địa chỉ HTTPS mạng riêng, ghép nối bằng mã 6 số một lần hết hạn ngắn đổi lấy token lưu local trên điện thoại. Kiểm thử giả lập đúng hình dạng API thật đạt 19/19 ở khổ 390×844; kiểm chứng bộ não thật tối 23/12/2026 đạt ghép nối, trạng thái, lệnh chữ, mở nhạc lofi đúng truy vấn, ảnh màn hình thật, audio giọng tổng hợp, cổng xác nhận/hủy, chính tả không tự gửi, media phát/tạm dừng/tua lại/phát chậm và dừng. Bốn lỗi lộ ra khi nối thật (truy vấn lofi, phát tiếp treo, tua lại ngược, phát chậm thiếu luật) đã sửa và đo lại.
 - **Chưa làm**: kiểm chứng ứng dụng với bộ não thật và giọng thật sau khi training dừng; cài tác nhân tay chân lên MacBook, laptop Windows và laptop Ubuntu.
 
 Không được tuyên bố đã điều khiển được laptop trước khi tác nhân được cài, ghép khóa và kiểm chứng vòng mở ứng dụng, chụp màn hình, bấm theo tên trên từng máy.
@@ -938,7 +938,7 @@ Ba việc thật đầu tiên được đề xuất để chốt và đo giọng
 - Trang điều khiển chưa có token xác thực riêng; mạng riêng là lớp bảo vệ duy nhất được ghi nhận.
 - Trang công khai rất chậm có thể bị báo lỗi sau giới hạn 12 giây.
 - Dịch câu lạ vẫn qua planner và chưa đo sâu độ đúng nội dung dài.
-- Ứng dụng mobile đã sẵn sàng nối API thật và qua kiểm thử giả lập, nhưng chưa kiểm chứng với bộ não thật.
+- Ứng dụng mobile đã nối và kiểm chứng với bộ não thật; chưa kiểm chứng bằng giọng thật của Xuân Huy trên điện thoại và ba laptop chưa cài tác nhân.
 - Chưa cài tác nhân tay chân lên ba laptop.
 - Ba việc thật đầu tiên mới là đề xuất xem/nghe video, đọc chính tả và theo dõi dự án; chưa chốt bằng ghi âm và đo giọng thật.
 

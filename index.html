@@ -60,6 +60,7 @@
       <input id="cmdInput" type="text" autocomplete="off" placeholder="Hoặc gõ lệnh: mở nhạc lofi">
       <button class="btn btn-send" type="submit">Gửi</button>
     </form>
+    <label class="meta"><input id="speakToggle" type="checkbox" checked> Đọc trả lời bằng giọng nói</label>
     <div class="quick-row">
       <button id="stopBtn" class="btn btn-stop" type="button">DỪNG MÁY NÀY</button>
       <button id="undoBtn" class="btn btn-ghost" type="button">Hoàn tác</button>
@@ -68,7 +69,15 @@
 
   <details class="panel conn-panel" id="connPanel">
     <summary>Kết nối bộ não Ubuntu</summary>
-    <p class="meta">Địa chỉ và token chỉ lưu trên điện thoại này, không nằm trong mã nguồn. Nhập địa chỉ HTTPS của bộ não trong mạng riêng và token xác thực được cấp trên máy bàn.</p>
+    <p class="meta">Cách dễ nhất: nhập mã ghép nối ngắn hạn được cấp riêng cho bạn, ứng dụng tự nhận token và nhớ trên điện thoại này. Token không nằm trong mã nguồn.</p>
+    <form id="pairForm">
+      <label for="pairCode">Mã ghép nối</label>
+      <input id="pairCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Nhập mã 6 số">
+      <div class="conn-actions">
+        <button class="btn btn-send" type="submit">Ghép nối với bộ não</button>
+      </div>
+    </form>
+    <p class="meta">Hoặc nhập tay địa chỉ và token:</p>
     <form id="connForm">
       <label for="brainUrl">Địa chỉ bộ não</label>
       <input id="brainUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://ten-may-trong-mang-rieng">

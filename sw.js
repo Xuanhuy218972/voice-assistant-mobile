@@ -1,4 +1,4 @@
-const CACHE = "dieu-khien-may-v3";
+const CACHE = "dieu-khien-may-v4";
 const ASSETS = [".", "index.html", "styles.css", "app.js", "manifest.webmanifest",
   "icons/icon.svg"];
 self.addEventListener("install", (e) => {
@@ -11,6 +11,8 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  const path = new URL(e.request.url).pathname;
+  if (path.includes("/api/") || path.includes("/screenshot/") || path.endsWith("/health")) return;
   e.respondWith(fetch(e.request).then((res) => {
     const copy = res.clone();
     caches.open(CACHE).then((c) => c.put(e.request, copy));

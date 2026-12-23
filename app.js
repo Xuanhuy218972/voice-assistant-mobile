@@ -24,12 +24,16 @@ const stage = $("stage"), satsEl = $("satellites"), dotsEl = $("dots");
 
 /* ---------- Cấu hình kết nối (chỉ lưu trên điện thoại) ---------- */
 const CFG_KEY = "brain-config-v1";
-let cfg = { url:"", token:"" };
+let cfg = { url: location.protocol.startsWith("http") ? location.origin : "", token:"" };
 try { cfg = { ...cfg, ...JSON.parse(localStorage.getItem(CFG_KEY) || "{}") }; } catch {}
 let brainOnline = false, brainBusy = false, lastHealth = null;
 
-function saveCfg() { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
-function brainConfigured() { return Boolean(cfg.url); }
+function saveCfg() {
+  localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  if (cfg.token) document.cookie = "va_token=" + encodeURIComponent(cfg.token) +
+    "; path=/; SameSite=Strict" + (location.protocol === "https:" ? "; Secure" : "");
+}
+function brainConfigured() { return Boolean(cfg.url && cfg.token); }
 
 async function api(path, options = {}, retries = 1) {
   if (!brainConfigured()) throw new Error("Chưa cấu hình địa chỉ bộ não.");
@@ -220,31 +224,65 @@ function showAlternatives(list) {
   btns.innerHTML = "";
   if (!list || !list.length) { box.hidden = true; return; }
   list.slice(0, 3).forEach((alt) => {
-    const text = typeof alt === "string" ? alt : (alt.text || alt.label || "");
-    if (!text) return;
+    const label = typeof alt === "string" ? alt : (alt.label || alt.text || "");
+    const command = typeof alt === "string" ? alt : (alt.command || alt.text || alt.label || "");
+    if (!label || !command) return;
     const b = document.createElement("button");
-    b.type = "button"; b.className = "btn btn-alt"; b.textContent = text;
-    b.addEventListener("click", () => { box.hidden = true; runCommand(text); });
+    b.type = "button"; b.className = "btn btn-alt"; b.textContent = label;
+    b.addEventListener("click", async () => {
+      box.hidden = true;
+      try { await api("/api/choice", { method:"POST", body: JSON.stringify(
+        { original: lastTranscript, chosen: command, label }) }, 0); } catch {}
+      runCommand(command);
+    });
     btns.appendChild(b);
   });
   box.hidden = btns.children.length === 0;
 }
+let lastTranscript = "";
 function applyResult(data, fallbackText) {
-  if (data.transcript) $("transcript").textContent = "Bạn nói: " + data.transcript;
-  else if (fallbackText) $("transcript").textContent = "Bạn nói/gõ: " + fallbackText;
-  const understood = data.understood || data.corrected || data.interpreted;
-  $("understood").hidden = !understood;
-  if (understood) $("understood").textContent = "Hiểu là: " + understood;
-  showAlternatives(data.alternatives || data.choices);
+  const heard = data.raw_transcript || (data.asr && data.asr.text) || "";
+  const transcript = data.transcript || fallbackText || "";
+  lastTranscript = heard || transcript;
+  if (heard && transcript && heard !== transcript) {
+    $("transcript").textContent = "Bạn nói: " + heard;
+    $("understood").hidden = false;
+    $("understood").textContent = "Hiểu là: " + transcript;
+  } else {
+    if (transcript) $("transcript").textContent = "Bạn nói/gõ: " + transcript;
+    $("understood").hidden = true;
+  }
+  showAlternatives(data.options || data.alternatives || data.choices);
   const steps = data.steps && data.steps.length ? data.steps
-    : [data.result || data.message || "Bộ não đã nhận lệnh"];
-  setSteps(steps.map(s => typeof s === "string" ? s : (s.text || s.label || JSON.stringify(s))));
-  if (data.screenshot) showScreenshot(data.screenshot);
-  if (data.pending_confirmation || data.confirm_text) {
-    $("confirmText").textContent = data.confirm_text || data.pending_confirmation;
+    : [data.message || data.result || "Bộ não đã nhận lệnh"];
+  const lines = steps.map(s => typeof s === "string" ? s
+    : [s.action, s.target, s.result].filter(Boolean).join(" — ") || s.text || s.label || "");
+  if (data.message && data.steps && data.steps.length) lines.push(data.message);
+  setSteps(lines);
+  if (data.screenshot_url || data.screenshot) showScreenshot(data.screenshot_url || data.screenshot);
+  if (data.status === "awaiting_confirmation" || data.pending_confirmation) {
+    $("confirmText").textContent = data.message ||
+      (typeof data.pending_confirmation === "string" ? data.pending_confirmation : "Việc nguy hiểm đang chờ xác nhận");
     $("confirmCard").hidden = false;
   } else $("confirmCard").hidden = true;
   if (data.reminders) renderReminders(data.reminders);
+  if (data.message) speak(data.message);
+}
+let speakAudio = null;
+async function speak(text) {
+  const t = $("speakToggle");
+  if (!t || !t.checked || !brainConfigured()) return;
+  try {
+    const res = await fetch(cfg.url.replace(/\/+$/, "") + "/api/tts", {
+      method:"POST", headers:{ "Content-Type":"application/json",
+        "Authorization":"Bearer " + cfg.token },
+      body: JSON.stringify({ text: String(text).slice(0, 300) }) });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    if (speakAudio) speakAudio.pause();
+    speakAudio = new Audio(URL.createObjectURL(blob));
+    await speakAudio.play().catch(() => {});
+  } catch {}
 }
 function renderReminders(list) {
   const ul = $("reminders"); ul.innerHTML = "";
@@ -272,7 +310,7 @@ async function runCommand(text) {
   }
   setSteps([`Đã gửi lệnh: ${text}`, "Bộ não đang xử lý…"], true);
   try {
-    const data = await api("/command", { method:"POST",
+    const data = await api("/api/command", { method:"POST",
       body: JSON.stringify({ text, machine: m.id }) });
     applyResult(data, text);
     refreshHealth();
@@ -313,6 +351,7 @@ async function startTalk() {
     setSteps(["Chưa cấu hình bộ não", "Mở phần Kết nối bộ não để nhập địa chỉ và token"]);
     $("connPanel").open = true; return;
   }
+  api("/api/media/pause", { method:"POST", body:"{}" }, 0).catch(() => {});
   try {
     mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
@@ -346,7 +385,7 @@ async function endTalk() {
   $("transcript").textContent = "Đã ghi xong, đang gửi bộ não nhận dạng…";
   setSteps(["Đã gửi giọng nói", "Bộ não đang nghe và xử lý…"], true);
   try {
-    const data = await api("/audio", { method:"POST", body: wav,
+    const data = await api("/api/audio", { method:"POST", body: wav,
       headers: { "Content-Type": "audio/wav", "X-Machine": MACHINES[selected].id } }, 0);
     applyResult(data);
     refreshHealth();
@@ -362,8 +401,8 @@ async function confirmAction(approved) {
   $("confirmCard").hidden = true;
   if (!brainConfigured()) { setSteps([approved ? "Đã xác nhận (mẫu)" : "Đã hủy", "Chưa cấu hình bộ não"]); return; }
   try {
-    const data = await api("/confirm", { method:"POST",
-      body: JSON.stringify({ approved, machine: MACHINES[selected].id }) }, 0);
+    const data = await api("/api/confirm", { method:"POST",
+      body: JSON.stringify({ approve: approved }) }, 0);
     applyResult(data);
   } catch (e) { failSteps(approved ? "Xác nhận chưa gửi được" : "Hủy chưa gửi được", e); }
 }
@@ -374,8 +413,7 @@ async function stopAction(scope) {
   const label = scope === "all" ? "ĐÃ DỪNG TẤT CẢ MÁY" : `Đã dừng ${MACHINES[selected].name}`;
   if (!brainConfigured()) { setSteps([label + " (mẫu)", "Chưa cấu hình bộ não"]); return; }
   try {
-    const data = await api("/stop", { method:"POST",
-      body: JSON.stringify({ scope, machine: MACHINES[selected].id }) }, 0);
+    const data = await api("/api/stop", { method:"POST", body: "{}" }, 0);
     applyResult(data); if (!data.steps) setSteps([label]);
     refreshHealth();
   } catch (e) { failSteps("Lệnh dừng chưa gửi được — kiểm tra kết nối ngay", e); }
@@ -386,10 +424,9 @@ $("shotBtn").addEventListener("click", async () => {
   if (!MACHINES[selected].real) { setSteps(["Máy chưa cài tác nhân (mẫu) — chưa chụp thật được"]); return; }
   if (!brainConfigured()) { setSteps(["Chưa cấu hình bộ não", "Mở phần Kết nối bộ não để nhập địa chỉ và token"]); $("connPanel").open = true; return; }
   try {
-    const data = await api("/screenshot", { method:"POST",
-      body: JSON.stringify({ machine: MACHINES[selected].id }) });
-    if (data.screenshot) showScreenshot(data.screenshot);
-    setSteps([data.result || "Đã chụp màn hình mới"]);
+    const data = await api("/api/command", { method:"POST",
+      body: JSON.stringify({ text: "chụp màn hình" }) });
+    applyResult(data, "chụp màn hình");
   } catch (e) { failSteps("Chưa chụp được màn hình", e); }
 });
 $("screenTap").addEventListener("click", async (e) => {
@@ -402,8 +439,8 @@ $("screenTap").addEventListener("click", async (e) => {
     return;
   }
   try {
-    const data = await api("/tap", { method:"POST",
-      body: JSON.stringify({ x, y, machine: MACHINES[selected].id }) }, 0);
+    const data = await api("/api/tap", { method:"POST",
+      body: JSON.stringify({ x_ratio: x, y_ratio: y }) }, 0);
     applyResult(data);
   } catch (err) { failSteps("Chạm ảnh chưa gửi được", err); }
 });
@@ -412,21 +449,20 @@ $("screenTap").addEventListener("click", async (e) => {
 async function refreshHealth() {
   if (!brainConfigured()) { brainOnline = false; renderPanel(); layout(); return false; }
   try {
-    const h = await api("/health", { method:"GET" }, 0);
+    const h = await api("/api/status", { method:"GET" }, 0);
     lastHealth = h; brainOnline = h.ok !== false; brainBusy = Boolean(h.busy);
     if (h.pending_confirmation) {
-      $("confirmText").textContent = typeof h.pending_confirmation === "string"
-        ? h.pending_confirmation : "Việc nguy hiểm đang chờ xác nhận";
+      $("confirmText").textContent = (h.pending && h.pending.text) || "Việc nguy hiểm đang chờ xác nhận";
       $("confirmCard").hidden = false;
     }
-    if (h.screenshot) showScreenshot(h.screenshot);
+    if (h.reminders) renderReminders(h.reminders);
     renderPanel(); layout();
     return brainOnline;
   } catch { brainOnline = false; renderPanel(); layout(); return false; }
 }
 async function refreshReminders() {
   if (!brainConfigured() || !brainOnline) return;
-  try { const d = await api("/reminders", { method:"GET" }, 0); renderReminders(d.reminders || d); }
+  try { const d = await api("/api/status", { method:"GET" }, 0); renderReminders(d.reminders || []); }
   catch { /* nhắc việc không chặn điều khiển */ }
 }
 $("brainUrl").value = cfg.url; $("brainToken").value = cfg.token;
@@ -436,7 +472,7 @@ $("connForm").addEventListener("submit", async (e) => {
   saveCfg();
   $("connResult").textContent = "Đang kiểm tra kết nối…";
   try {
-    const h = await api("/health", { method:"GET" }, 0);
+    const h = await api("/api/status", { method:"GET" }, 0);
     lastHealth = h; brainOnline = h.ok !== false; brainBusy = Boolean(h.busy);
     $("connResult").textContent = brainOnline
       ? `Đã kết nối bộ não${h.planner_model ? " · " + h.planner_model : ""}${h.asr_ready ? " · tai nghe sẵn sàng" : ""}${h.busy ? " · đang bận" : ""}.`
@@ -449,14 +485,40 @@ $("connForm").addEventListener("submit", async (e) => {
   renderPanel(); layout();
 });
 $("connClear").addEventListener("click", () => {
-  cfg = { url:"", token:"" }; saveCfg();
-  $("brainUrl").value = ""; $("brainToken").value = "";
+  cfg = { url: location.protocol.startsWith("http") ? location.origin : "", token:"" };
+  localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  document.cookie = "va_token=; path=/; Max-Age=0; SameSite=Strict";
+  $("brainUrl").value = cfg.url; $("brainToken").value = "";
   brainOnline = false; lastHealth = null;
   $("connResult").textContent = "Đã xóa cấu hình trên điện thoại này. Máy bàn trở lại dữ liệu mẫu.";
   renderPanel(); layout();
 });
+$("pairForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const code = $("pairCode").value.trim();
+  if (!code) return;
+  cfg.url = ($("brainUrl").value.trim() || location.origin).replace(/\/+$/, "");
+  $("connResult").textContent = "Đang ghép nối…";
+  try {
+    const res = await fetch(cfg.url + "/api/pair", { method:"POST",
+      headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ code }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.token) throw new Error(data.message || "Mã ghép nối sai hoặc đã hết hạn.");
+    cfg.token = data.token; saveCfg();
+    $("brainUrl").value = cfg.url; $("brainToken").value = cfg.token; $("pairCode").value = "";
+    const ok = await refreshHealth();
+    $("connResult").textContent = ok
+      ? "Đã ghép nối với bộ não Ubuntu. Điện thoại này đã nhớ token, lần sau mở là dùng."
+      : "Đã nhận token nhưng chưa kiểm tra được trạng thái bộ não.";
+  } catch (err) {
+    $("connResult").textContent = "Ghép nối thất bại: " + err.message;
+  }
+  renderPanel(); layout();
+});
+if (cfg.token) saveCfg(); // đặt cookie để ảnh màn hình tải được
 renderPanel(); layout();
 if (brainConfigured()) refreshHealth().then(refreshReminders);
+else $("connPanel").open = true;
 setInterval(() => { if (brainConfigured()) refreshHealth(); }, 15000);
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
